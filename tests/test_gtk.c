@@ -14,6 +14,21 @@ static void pump(int ms) {
     while (g_get_monotonic_time() < end) { g_main_context_iteration(NULL, FALSE); g_usleep(2000); }
 }
 
+/* Text size of a label, in px, as GTK resolved it from the CSS. */
+static double font_px(GtkWidget *label) {
+    const PangoFontDescription *f = pango_context_get_font_description(gtk_widget_get_pango_context(label));
+    const double size = pango_font_description_get_size(f) / (double)PANGO_SCALE;
+    return pango_font_description_get_size_is_absolute(f) ? size : size * 96.0 / 72.0;
+}
+static void add_page(GtkWidget *book, GtkWidget *label) {
+#if GTK_MAJOR_VERSION >= 4
+    gtk_widget_add_css_class(label, "tab-text");
+#else
+    gtk_style_context_add_class(gtk_widget_get_style_context(label), "tab-text");
+#endif
+    gtk_notebook_append_page(GTK_NOTEBOOK(book), label, NULL);
+}
+
 int main(int argc, char **argv) {
     (void)argc; (void)argv;
     /* 1. pure expansion (no display needed) */
@@ -34,7 +49,15 @@ int main(int argc, char **argv) {
     AppDimensScope *ad = appdimens_scope_new_for_widget(win);
     g_signal_connect(ad, "changed", G_CALLBACK(on_changed), NULL);
     appdimens_scope_set_font_scale_override(ad, 1.0);
-    guint css_id = appdimens_scope_add_css(ad, "window { padding: 16sdp; }");
+    guint css_id = appdimens_scope_add_css(ad, "window { padding: 16sdp; } .tab-text { font-size: 10sdp; }");
+    /* three tabs: only the first one is on screen until the end of the test */
+    GtkWidget *book = gtk_notebook_new(), *tab[3];
+    for (int i = 0; i < 3; i++) add_page(book, tab[i] = gtk_label_new("text"));
+#if GTK_MAJOR_VERSION >= 4
+    gtk_window_set_child(GTK_WINDOW(win), book);
+#else
+    gtk_container_add(GTK_CONTAINER(win), book);
+#endif
 #if GTK_MAJOR_VERSION >= 4
     gtk_window_present(GTK_WINDOW(win));
 #else
@@ -53,6 +76,10 @@ int main(int argc, char **argv) {
     CHECK(fabs(appdimens_scope_resolve(ad, "asdp", 10) - 10 * mm->table[AD_AUTO][0]) < 1e-4, "resolve");
     CHECK(appdimens_scope_dimen(ad, "bogus", -1) == -1, "fallback");
 
+    gtk_notebook_set_current_page(GTK_NOTEBOOK(book), 1);
+    pump(200);
+    for (int i = 0; i < 2; i++) CHECK(fabs(font_px(tab[i]) - expect * 10 / 16) < 0.05, "text of tab %d: %g px", i, font_px(tab[i]));
+
     int before = changed;
 #if GTK_MAJOR_VERSION >= 4
     gtk_window_set_default_size(GTK_WINDOW(win), 900, 500);
@@ -64,6 +91,9 @@ int main(int argc, char **argv) {
     printf("after resize: %gx%g, changes=%d\n", (double)mm->in.width, (double)mm->in.height, changed);
     CHECK(changed > before, "resize not observed");
     CHECK(mm->is_landscape, "should be landscape");
+    gtk_notebook_set_current_page(GTK_NOTEBOOK(book), 2);
+    pump(200);
+    CHECK(fabs(font_px(tab[2]) - appdimens_scope_dimen(ad, "10sdp", 0)) < 0.05, "text of a tab first opened after the resize: %g px", font_px(tab[2]));
 
     /* manual input + ui mode */
     appdimens_scope_attach(ad, NULL);
