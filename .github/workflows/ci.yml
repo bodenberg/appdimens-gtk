@@ -1,5 +1,15 @@
 name: ci
-on: [push, pull_request]
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+# One run per change: a branch with a pull request used to run everything twice, and macOS runners are scarce.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
 jobs:
   core:
     strategy:
@@ -52,3 +62,26 @@ jobs:
           import gi; gi.require_version('Gtk','${{ matrix.gtk }}.0'); gi.require_version('AppDimens','3')
           from gi.repository import AppDimens
           s = AppDimens.Scope.new(); assert abs(s.dimen('16sdp', -1) - 16) < 1e-6; print('ok')"
+  conformance:
+    name: AppDimens conformance kit
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: bodenberg/appdimens
+          ref: 7659960462d9c738cef18a2fa6aecde425656ccc   # the version of the shared cases this library passes
+          path: hub
+          sparse-checkout: conformance
+      - name: every shared case passes (float, double, no-libm)
+        run: |
+          for v in "" "-DAD_USE_DOUBLE" "-DAD_NO_LIBM"; do
+            CFLAGS="$v" python3 hub/conformance/run.py -- python3 tests/conformance/c_adapter.py include/appdimens
+          done
+      - name: custom strategies where the language has a decimal comma, under ASan/UBSan
+        run: |
+          sudo locale-gen pt_BR.UTF-8
+          cc -std=c99 -g -O1 -Wall -Wextra -Werror -pedantic -fsanitize=address,undefined -fno-sanitize-recover=all -Iinclude/appdimens -Itests tests/test_custom.c -o test_custom -lm
+          ./test_custom | tee custom.log
+          ! grep -q "no locale" custom.log
