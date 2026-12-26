@@ -60,6 +60,13 @@ jobs:
       - run: meson setup build -Dgtk=${{ matrix.gtk }} -Db_sanitize=address,undefined
       - run: ninja -C build
       - run: xvfb-run -a meson test -C build --print-errorlogs
+      - name: example app, every page in three window sizes
+        run: |
+          mkdir -p shots
+          NO_AT_BRIDGE=1 GTK_A11Y=none LSAN_OPTIONS=suppressions=tests/lsan.supp xvfb-run -a -s "-screen 0 1600x1200x24" build/appdimens-gtk-showcase --check shots
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "showcase-gtk${{ matrix.gtk }}", path: shots, if-no-files-found: ignore }
       - name: "PyGObject smoke test (non-sanitised build, ASan cannot be loaded into python)"
         run: |
           meson setup build-gi -Dgtk=${{ matrix.gtk }} -Dtests=false -Dexamples=false && ninja -C build-gi

@@ -65,6 +65,22 @@ ad.add_css(".card { padding: 16sdp; }")
 label.set_margin_top(ad.px("8sdp"))
 ```
 
+## Example app
+
+[`examples/showcase`](examples/showcase/main.c) shows everything in one window, on GTK 3 and GTK 4: the 12 strategies side by
+side, axis variants and suffixes, custom strategies (editable JSON, a text formula and a C function), resize, a ruler in real
+millimetres, text with the font scale, orientation, device type and split screen.
+
+![Pages of the example app](docs/images/showcase.png)
+
+```bash
+meson setup build -Dgtk=4 && ninja -C build
+./build/appdimens-gtk-showcase                  # resize the window: every size follows
+./build/appdimens-gtk-showcase --check shots    # checks every page in three sizes and saves the screens
+```
+
+[`examples/demo.c`](examples/demo.c) is the smallest possible program.
+
 ## Tokens
 
 `<prefix><s|h|w><dp|sp|em>[Px][a|i|ia][Ph|Lh|Pw|Lw][a|i|ia][Px]` — e.g. `sdp`, `ssp`, `asdp` (auto, recommended for
@@ -132,7 +148,7 @@ Same token names and the same math on every platform — [hub](https://github.co
 **AppDimens para GTK** (GTK 3.22+ e GTK 4): escreva `padding: 16sdp; font-size: 14ssp` no CSS do GTK ou use
 `appdimens_scope_px(ad, "16sdp")` no C. O `AppDimensScope` acompanha o tamanho da janela, a escala (inclusive fracionária),
 o DPI do monitor e a escala de texto do GNOME/KDE, e atualiza tudo sozinho. O núcleo `appdimens.h` (C99, header único)
-funciona em qualquer toolkit. Também disponível em Python/GJS/Vala/Rust via GObject Introspection.
+funciona em qualquer toolkit. O aplicativo de exemplo completo está em [`examples/showcase`](examples/showcase/main.c). Também disponível em Python/GJS/Vala/Rust via GObject Introspection.
 
 ## Author
 
