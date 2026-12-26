@@ -1,6 +1,8 @@
 # Changelog
 
 ## Latest — in production (`main`)
+- New example app, `examples/showcase`: every feature on six pages, for GTK 3 and GTK 4; `--check` tests them and saves the screens.
+- GTK 4, fixed: text in a widget that had never been on screen (another notebook tab, a stack page) kept the size of the previous window when it was first opened.
 - Passes all 15,347 cases of the AppDimens [conformance kit](https://github.com/bodenberg/appdimens/tree/main/conformance), checked in CI (`tests/conformance`).
 - Core, new: `ad_mm_sp/ad_cm_sp/ad_inch_sp`, `ad_cm_px/ad_inch_px`, `ad_radius_from_diameter/_circumference`, `ad_resize_steps/_at/_search`, `ad_input_sanitize/_same`.
 - Core, fixed: resize never tries more than 4,096 candidates, and a huge range no longer overflows an integer; fixed-point factors below zero round to the nearest.

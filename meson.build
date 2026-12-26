@@ -47,4 +47,10 @@ if get_option('tests')
 endif
 if get_option('examples')
   executable('appdimens-gtk-demo', 'examples/demo.c', dependencies: appdimens_gtk_dep)
+  showcase = executable('appdimens-gtk-showcase', 'examples/showcase/main.c', dependencies: appdimens_gtk_dep)
+  if get_option('tests')
+    test('showcase', showcase, args: ['--check'], timeout: 120, is_parallel: false,
+         env: ['NO_AT_BRIDGE=1', 'GTK_A11Y=none', 'G_DEBUG=fatal-criticals',
+               'LSAN_OPTIONS=suppressions=' + meson.current_source_dir() / 'tests' / 'lsan.supp'])
+  endif
 endif

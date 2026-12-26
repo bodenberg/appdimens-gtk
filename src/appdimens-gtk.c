@@ -125,6 +125,29 @@ static void ad_css_load(AdCss *c, const ad_metrics *m) {
     g_free(css);
 }
 
+#if AD_GTK4
+static void restyle_unmapped(GtkWidget *w) {
+    if (!gtk_widget_get_mapped(w)) {
+        gtk_widget_add_css_class(w, "appdimens-restyle");
+        gtk_widget_remove_css_class(w, "appdimens-restyle");
+    }
+    for (GtkWidget *c = gtk_widget_get_first_child(w); c; c = gtk_widget_get_next_sibling(c)) restyle_unmapped(c);
+}
+#endif
+
+/* Call after the style sheets change. GTK 4 leaves a widget that has never been on screen (another notebook tab, a
+ * stack page, a revealer) with the font of the old style, so it would open with the text size of the previous window.
+ * Touching its classes marks the style as out of date; widgets on screen follow by themselves, and so does GTK 3. */
+static void css_changed(AppDimensScope *self) {
+#if AD_GTK4
+    if (!self->widget) return;
+    GtkRoot *root = gtk_widget_get_root(self->widget);
+    restyle_unmapped(root ? GTK_WIDGET(root) : self->widget);
+#else
+    (void)self;
+#endif
+}
+
 /* ── Snapshot publication ──────────────────────────────────────────────────────── */
 static gboolean publish(AppDimensScope *self, const ad_input *in) {
     const guint back = self->front ^ 1u;
@@ -133,6 +156,7 @@ static gboolean publish(AppDimensScope *self, const ad_input *in) {
     self->metrics[back].generation = self->metrics[self->front].generation + 1;
     self->front = back;
     for (guint i = 0; i < self->css->len; i++) ad_css_load(g_ptr_array_index(self->css, i), &self->metrics[self->front]);
+    css_changed(self);
     g_signal_emit(self, signals[SIGNAL_CHANGED], 0);
     return TRUE;
 }
@@ -332,6 +356,7 @@ guint appdimens_scope_add_css(AppDimensScope *self, const char *css_template) {
     if (s) gtk_style_context_add_provider_for_screen(s, GTK_STYLE_PROVIDER(c->provider), GTK_STYLE_PROVIDER_PRIORITY_APPLICATION);
 #endif
     g_ptr_array_add(self->css, c);
+    css_changed(self);
     return c->id;
 }
 
@@ -339,7 +364,11 @@ void appdimens_scope_remove_css(AppDimensScope *self, guint id) {
     g_return_if_fail(APPDIMENS_IS_SCOPE(self));
     for (guint i = 0; i < self->css->len; i++) {
         AdCss *c = g_ptr_array_index(self->css, i);
-        if (c->id == id) { g_ptr_array_remove_index(self->css, i); return; }
+        if (c->id == id) {
+            g_ptr_array_remove_index(self->css, i);
+            css_changed(self);
+            return;
+        }
     }
 }
 
