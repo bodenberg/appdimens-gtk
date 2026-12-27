@@ -1,6 +1,6 @@
 # Changelog
 
-## Latest — in production (`main`)
+## 3.3.0 — not published yet
 - New example app, `examples/showcase`: every feature on six pages, for GTK 3 and GTK 4; `--check` tests them and saves the screens.
 - GTK 4, fixed: text in a widget that had never been on screen (another notebook tab, a stack page) kept the size of the previous window when it was first opened.
 - Passes all 15,360 cases of the AppDimens [conformance kit](https://github.com/bodenberg/appdimens/tree/main/conformance), checked in CI (`tests/conformance`).

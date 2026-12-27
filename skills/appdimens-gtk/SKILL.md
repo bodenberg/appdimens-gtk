@@ -5,7 +5,7 @@ description: Use for responsive sizing in GTK 3 / GTK 4 apps (C, PyGObject, GJS,
 
 # appdimens-gtk — workflow
 
-**Library:** appdimens-gtk 3.2.0 · pkg-config `appdimens-gtk4` / `appdimens-gtk3` · core `appdimens/appdimens.h` (C99).
+**Library:** appdimens-gtk 3.3.0 · pkg-config `appdimens-gtk4` / `appdimens-gtk3` · core `appdimens/appdimens.h` (C99).
 
 1. Create one scope per toplevel: `AppDimensScope *ad = appdimens_scope_new_for_widget(win);` keep a ref
    (`g_object_set_data_full(win, "appdimens", ad, g_object_unref)`).

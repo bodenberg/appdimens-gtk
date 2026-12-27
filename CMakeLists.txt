@@ -1,5 +1,5 @@
 cmake_minimum_required(VERSION 3.16)
-project(appdimens-gtk VERSION 3.2.0 LANGUAGES C)
+project(appdimens-gtk VERSION 3.3.0 LANGUAGES C)
 
 option(APPDIMENS_GTK_VERSION "GTK major version to build against (3 or 4)" 4)
 option(APPDIMENS_BUILD_TESTS "Build tests" ON)
