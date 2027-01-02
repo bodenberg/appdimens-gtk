@@ -8,7 +8,7 @@
  *   double v = ad_sdp(appdimens_scope_get_metrics(ad), 16);     // core hot path
  *
  * AppDimensScope is a GObject (GObject Introspection friendly: PyGObject, GJS, Vala,
- * gtk-rs). Version 3.2.0 · Apache-2.0.
+ * gtk-rs). Version 3.3.0 · Apache-2.0.
  */
 #ifndef APPDIMENS_GTK_H
 #define APPDIMENS_GTK_H

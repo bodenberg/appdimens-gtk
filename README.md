@@ -4,7 +4,7 @@
 
 **Write `16sdp` once. It looks right on a 13" laptop, a 4K monitor at 150 %, an ultrawide, a Steam Deck or a Librem phone.**
 
-[![Release](https://img.shields.io/badge/release-3.2.0-1d4ed8.svg)](CHANGELOG.md)
+[![Release](https://img.shields.io/badge/release-3.3.0-1d4ed8.svg)](CHANGELOG.md)
 [![GTK](https://img.shields.io/badge/GTK-3.22%2B%20%7C%204.x-15803d.svg)](#install)
 [![C](https://img.shields.io/badge/core-C99%20single%20header-f59e0b.svg)](include/appdimens/appdimens.h)
 [![License](https://img.shields.io/badge/license-Apache%202.0-15803d.svg)](LICENSE)

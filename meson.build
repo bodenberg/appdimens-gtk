@@ -1,4 +1,4 @@
-project('appdimens-gtk', 'c', version: '3.2.0', license: 'Apache-2.0',
+project('appdimens-gtk', 'c', version: '3.3.0', license: 'Apache-2.0',
         meson_version: '>= 0.59', default_options: ['c_std=c99', 'warning_level=2'])
 
 gtk_major = get_option('gtk')
